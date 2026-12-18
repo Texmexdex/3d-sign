@@ -1,3 +1,7 @@
+// Address that receives quote requests. Left empty on purpose so no personal address is published.
+// Sending a quote shows an error until this is set.
+const QUOTE_EMAIL = '';
+
 /**
  * Export Manager
  * Handles exporting models and sending quote requests
@@ -50,8 +54,12 @@ export default class ExportManager {
             if (notes) formData.append('notes', notes);
             
             // In this version, we'll simulate sending by directly emailing
+            // Set QUOTE_EMAIL at the top of this file to the address that should receive quote requests.
+            if (!QUOTE_EMAIL) {
+                throw new Error('Quote email is not set. Open js/exportManager.js and set QUOTE_EMAIL to the address that should receive quote requests.');
+            }
             await this.sendDirectEmail({
-                email: '139780841+Texmexdex@users.noreply.github.com',
+                email: QUOTE_EMAIL,
                 subject: 'New 3D Font Quote Request',
                 text: this.generateEmailText(text, settings, name, email, notes)
             });
@@ -70,7 +78,10 @@ export default class ExportManager {
             
             // Hide loading indicator and show error message
             document.getElementById('quote-sending').style.display = 'none';
-            document.getElementById('quote-error').style.display = 'flex';
+            const errorBox = document.getElementById('quote-error');
+            const errorText = errorBox.querySelector('span');
+            if (errorText) errorText.textContent = 'Quote request failed: ' + error.message;
+            errorBox.style.display = 'flex';
             
             // Hide error message after a delay
             setTimeout(() => {
